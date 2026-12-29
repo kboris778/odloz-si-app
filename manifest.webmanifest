@@ -1,0 +1,31 @@
+{
+  "name": "Odlož si",
+  "short_name": "Odlož si",
+  "description": "Slovenský sporič na splátky a bežné účty. Pridávaj splátky, sleduj dennú sumu a odlož si.",
+  "lang": "sk",
+  "dir": "ltr",
+  "id": "odloz-si",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f766e",
+  "categories": ["finance", "utilities"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f766e'/%3E%3Ccircle cx='256' cy='256' r='150' fill='none' stroke='%23ffffff' stroke-width='34'/%3E%3Ctext x='256' y='322' font-family='sans-serif' font-size='200' font-weight='bold' text-anchor='middle' fill='%23ffffff'%3E%E2%82%AC%3C/text%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%230f766e'/%3E%3Ccircle cx='256' cy='256' r='120' fill='none' stroke='%23ffffff' stroke-width='30'/%3E%3Ctext x='256' y='312' font-family='sans-serif' font-size='160' font-weight='bold' text-anchor='middle' fill='%23ffffff'%3E%E2%82%AC%3C/text%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
