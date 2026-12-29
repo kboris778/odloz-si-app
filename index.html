@@ -1,0 +1,211 @@
+&lt;!DOCTYPE html&gt;
+&lt;html lang="sk"&gt;
+&lt;head&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+&lt;meta name="theme-color" content="#0f766e"&gt;
+&lt;meta name="description" content="Odlož si – slovenský sporič na splátky a bežné účty. Funguje offline ako PWA."&gt;
+&lt;title&gt;Odlož si&lt;/title&gt;
+&lt;link rel="manifest" href="manifest.webmanifest"&gt;
+&lt;style&gt;
+*{box-sizing:border-box}
+:root{--bg:#f1f5f9;--card:#ffffff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--brand:#0f766e;--brand2:#0d9488;--warn:#b45309;--danger:#b91c1c;--ok:#15803d}
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.45;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+header{background:linear-gradient(135deg,#0f766e,#134e4a);color:#fff;padding:18px 16px}
+.wrap{max-width:760px;margin:0 auto}
+header h1{margin:0;font-size:1.45rem}
+header p{margin:6px 0 0;font-size:.85rem;opacity:.9}
+main{max-width:760px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+h2{font-size:1rem;margin:0 0 10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat span{display:block;font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.stat strong{font-size:1.15rem}
+.stat.hi strong{color:var(--brand)}
+label{display:block;font-size:.78rem;color:var(--muted);margin:10px 0 4px}
+input,button{font:inherit}
+input[type=text],input[type=number],input[type=date]{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input:focus{outline:2px solid var(--brand2)}
+.grid{display:flex;gap:10px;flex-wrap:wrap}
+.grid &gt; div{flex:1 1 150px;min-width:135px}
+button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;font-weight:600}
+.primary{background:var(--brand);color:#fff}
+.ghost{background:#f8fafc;color:var(--ink);border:1px solid var(--line)}
+.btn{padding:7px 10px;font-size:.8rem}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.actions button{flex:1 1 auto}
+.wide{width:100%;margin-top:12px}
+.bill{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:#fff}
+.bill.paid{background:#f0fdf4;border-color:#bbf7d0}
+.bill.paid .name{text-decoration:line-through;color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.name{font-weight:700;word-break:break-word}
+.meta{font-size:.8rem;color:var(--muted);margin-top:2px}
+.info{font-size:.9rem;margin-top:8px}
+.pill{font-size:.7rem;font-weight:700;padding:4px 9px;border-radius:999px;background:#e0f2fe;color:#075985;white-space:nowrap}
+.pill.today{background:#fef3c7;color:var(--warn)}
+.pill.past{background:#fee2e2;color:var(--danger)}
+.pill.done{background:#dcfce7;color:var(--ok)}
+.empty{color:var(--muted);text-align:center;font-size:.9rem;padding:10px 0;margin:0}
+footer{max-width:760px;margin:0 auto;padding:0 16px 26px;color:var(--muted);font-size:.78rem}
+@media (max-width:420px){.stat strong{font-size:1.02rem}.actions button{flex:1 1 100%}}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header&gt;
+&lt;div class="wrap"&gt;
+&lt;h1&gt;Odlož si&lt;/h1&gt;
+&lt;p&gt;Sporiteľ na splátky a bežné účty – každý deň malá suma.&lt;/p&gt;
+&lt;/div&gt;
+&lt;/header&gt;
+&lt;main&gt;
+&lt;section class="stats"&gt;
+&lt;div class="stat"&gt;&lt;span&gt;Zvyšná suma&lt;/span&gt;&lt;strong id="s-remaining"&gt;0 €&lt;/strong&gt;&lt;/div&gt;
+&lt;div class="stat hi"&gt;&lt;span&gt;Denná suma&lt;/span&gt;&lt;strong id="s-daily"&gt;0 €&lt;/strong&gt;&lt;/div&gt;
+&lt;div class="stat"&gt;&lt;span&gt;Najbližšia splátka&lt;/span&gt;&lt;strong id="s-days"&gt;–&lt;/strong&gt;&lt;/div&gt;
+&lt;div class="stat"&gt;&lt;span&gt;Uhradené&lt;/span&gt;&lt;strong id="s-paid"&gt;0 / 0&lt;/strong&gt;&lt;/div&gt;
+&lt;/section&gt;
+&lt;section class="card"&gt;
+&lt;h2 id="form-title"&gt;Pridať splátku&lt;/h2&gt;
+&lt;form id="form" autocomplete="off"&gt;
+&lt;label for="f-name"&gt;Názov&lt;/label&gt;
+&lt;input type="text" id="f-name" placeholder="napr. Hypotéka" required&gt;
+&lt;div class="grid"&gt;
+&lt;div&gt;
+&lt;label for="f-amount"&gt;Suma (EUR)&lt;/label&gt;
+&lt;input type="number" id="f-amount" min="0" step="0.01" placeholder="760" required&gt;
+&lt;/div&gt;
+&lt;div&gt;
+&lt;label for="f-due"&gt;Dátum splatnosti&lt;/label&gt;
+&lt;input type="date" id="f-due" required&gt;
+&lt;/div&gt;
+&lt;div&gt;
+&lt;label for="f-saved"&gt;Už odložené (EUR)&lt;/label&gt;
+&lt;input type="number" id="f-saved" min="0" step="0.01" placeholder="0"&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;button type="submit" class="primary wide" id="f-submit"&gt;Uložiť splátku&lt;/button&gt;
+&lt;button type="button" class="ghost wide" id="f-cancel" hidden&gt;Zrušiť úpravy&lt;/button&gt;
+&lt;/form&gt;
+&lt;/section&gt;
+&lt;section class="card"&gt;
+&lt;h2&gt;Splátky (&lt;span id="count"&gt;0&lt;/span&gt;)&lt;/h2&gt;
+&lt;div id="list"&gt;&lt;/div&gt;
+&lt;button type="button" class="ghost wide" id="reseed"&gt;Obnoviť ukážkové splátky&lt;/button&gt;
+&lt;/section&gt;
+&lt;/main&gt;
+&lt;footer&gt;
+&lt;p&gt;Denná suma = zvyšná suma delená počtom dní do splatnosti. Ak je splatnosť dnes alebo už prešla, treba odložiť celú zvyšnú sumu.&lt;/p&gt;
+&lt;p&gt;Dáta sa ukladajú len v tvojom prehliadači (localStorage). Aplikáciu môžeš nainštalovať ako PWA a používať offline.&lt;/p&gt;
+&lt;/footer&gt;
+&lt;script&gt;
+(function(){
+"use strict";
+var STORE="odloz-si.v1";
+function uid(){return "b"+Math.random().toString(36).slice(2,8)+Date.now().toString(36)}
+function today(){var n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())}
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function parseDate(s){var p=String(s||"").split("-");if(p.length!==3)return new Date(NaN);return new Date(Number(p[0]),Number(p[1])-1,Number(p[2]))}
+function daysLeft(s){var d=parseDate(s);if(isNaN(d.getTime()))return 0;return Math.round((d-today())/86400000)}
+function seed(){return[{id:uid(),name:"Hypotéka",amount:760,due:"2027-01-20",saved:0,paid:false},{id:uid(),name:"Nájomné Barber",amount:630,due:"2027-01-24",saved:0,paid:false},{id:uid(),name:"Auto",amount:300,due:"2027-01-04",saved:0,paid:false}]}
+var bills=[];
+var editingId=null;
+function save(){try{localStorage.setItem(STORE,JSON.stringify(bills))}catch(e){}}
+function norm(b){b=b||{};return{id:b.id||uid(),name:String(b.name||"Splátka"),amount:Number(b.amount)||0,due:b.due||iso(today()),saved:Math.max(0,Number(b.saved)||0),paid:!!b.paid}}
+function load(){try{var raw=localStorage.getItem(STORE);if(raw===null){bills=seed();save();return}var data=JSON.parse(raw);bills=Array.isArray(data)?data.map(norm):[]}catch(e){bills=seed()}}
+function remaining(b){if(b.paid)return 0;return Math.max(0,(Number(b.amount)||0)-(Number(b.saved)||0))}
+function daily(b){var r=remaining(b);if(r&lt;=0)return 0;var d=daysLeft(b.due);if(d&gt;0)return r/d;return r}
+var eur=new Intl.NumberFormat("sk-SK",{style:"currency",currency:"EUR",minimumFractionDigits:2,maximumFractionDigits:2});
+function money(n){try{return eur.format(n||0)}catch(e){return (Math.round((n||0)*100)/100).toFixed(2)+" EUR"}}
+function fdate(s){var d=parseDate(s);if(isNaN(d.getTime()))return String(s||"");return d.getDate()+"."+(d.getMonth()+1)+"."+d.getFullYear()}
+function by(id){return document.getElementById(id)}
+function find(id){for(var i=0;i&lt;bills.length;i++){if(bills[i].id===id)return bills[i]}return null}
+function resetForm(){editingId=null;by("form").reset();by("f-cancel").hidden=true;by("form-title").textContent="Pridať splátku";by("f-submit").textContent="Uložiť splátku"}
+function render(){
+var list=by("list");
+list.innerHTML="";
+var unpaid=bills.filter(function(b){return !b.paid});
+var rem=0,day=0,i;
+for(i=0;i&lt;unpaid.length;i++){rem+=remaining(unpaid[i]);day+=daily(unpaid[i])}
+by("s-remaining").textContent=money(rem);
+by("s-daily").textContent=money(day);
+by("s-paid").textContent=String(bills.filter(function(b){return b.paid}).length)+" / "+String(bills.length);
+by("count").textContent=String(bills.length);
+if(unpaid.length){var mins=null;for(i=0;i&lt;unpaid.length;i++){var dl=daysLeft(unpaid[i].due);if(mins===null||dl&lt;mins)mins=dl}by("s-days").textContent=mins&lt;0?"po splatnosti":(mins===0?"dnes":mins+" dní")}else{by("s-days").textContent="–"}
+if(!bills.length){var p=document.createElement("p");p.className="empty";p.textContent="Zatiaľ žiadne splátky. Pridaj prvú.";list.appendChild(p);return}
+var sorted=bills.slice().sort(function(a,b){return String(a.due)&lt;String(b.due)?-1:(String(a.due)&gt;String(b.due)?1:0)});
+for(i=0;i&lt;sorted.length;i++){list.appendChild(row(sorted[i]))}
+}
+function row(b){
+var wrap=document.createElement("div");
+wrap.className="bill"+(b.paid?" paid":"");
+var head=document.createElement("div");head.className="row";
+var left=document.createElement("div");
+var nm=document.createElement("div");nm.className="name";nm.textContent=b.name;
+var mt=document.createElement("div");mt.className="meta";
+mt.textContent=money(b.amount)+" · splatnosť "+fdate(b.due)+(b.saved&gt;0?" · odložených "+money(b.saved):"");
+left.appendChild(nm);left.appendChild(mt);
+var pill=document.createElement("div");
+var d=daysLeft(b.due);
+if(b.paid){pill.className="pill done";pill.textContent="Uhradené"}
+else if(d&lt;0){pill.className="pill past";pill.textContent="Po splatnosti"}
+else if(d===0){pill.className="pill today";pill.textContent="Dnes"}
+else{pill.textContent="Zostáva "+d+" dní"}
+head.appendChild(left);head.appendChild(pill);
+var info=document.createElement("div");info.className="info";
+var r=remaining(b);
+if(b.paid){info.textContent="Splatené – už nie je treba nič odložiť."}
+else if(r&lt;=0){info.textContent="Celá suma je už odložená."}
+else if(d&gt;0){info.textContent="Odlož "+money(daily(b))+" denne ("+money(r)+" / "+d+" dní)."}
+else{info.textContent="Splatnosť je dnes alebo už prešla – odlož "+money(r)+"."}
+var acts=document.createElement("div");acts.className="actions";
+var pay=document.createElement("button");pay.type="button";pay.className="btn "+(b.paid?"ghost":"primary");pay.textContent=b.paid?"Zrušiť uhradu":"Označiť ako Uhradené";
+pay.addEventListener("click",function(){var t=find(b.id);if(t){t.paid=!t.paid;save();render()}});
+var ed=document.createElement("button");ed.type="button";ed.className="btn ghost";ed.textContent="Upraviť";
+ed.addEventListener("click",function(){edit(b.id)});
+var del=document.createElement("button");del.type="button";del.className="btn ghost";del.textContent="Zmazať";
+del.addEventListener("click",function(){remove(b.id)});
+acts.appendChild(pay);acts.appendChild(ed);acts.appendChild(del);
+wrap.appendChild(head);wrap.appendChild(info);wrap.appendChild(acts);
+return wrap;
+}
+function edit(id){
+var b=find(id);
+if(!b)return;
+editingId=id;
+by("f-name").value=b.name;
+by("f-amount").value=String(b.amount);
+by("f-due").value=b.due;
+by("f-saved").value=String(b.saved||0);
+by("form-title").textContent="Upraviť splátku";
+by("f-submit").textContent="Uložiť zmeny";
+by("f-cancel").hidden=false;
+by("form").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function remove(id){
+var b=find(id);
+if(!b)return;
+if(window.confirm("Naozaj zmazať splátku?")){bills=bills.filter(function(x){return x.id!==id});if(editingId===id)resetForm();save();render()}
+}
+by("form").addEventListener("submit",function(e){
+e.preventDefault();
+var name=by("f-name").value.trim();
+var amount=Number(by("f-amount").value);
+var due=by("f-due").value;
+var saved=Math.max(0,Number(by("f-saved").value)||0);
+if(!name||!due||!(amount&gt;0)){window.alert("Vyplň názov, sumu a dátum splatnosti.");return}
+if(saved&gt;amount)saved=amount;
+if(editingId){var b=find(editingId);if(b){b.name=name;b.amount=amount;b.due=due;b.saved=saved}}
+else{bills.push({id:uid(),name:name,amount:amount,due:due,saved:saved,paid:false})}
+save();resetForm();render();
+});
+by("f-cancel").addEventListener("click",function(){resetForm()});
+by("reseed").addEventListener("click",function(){if(window.confirm("Nahradiť aktuellé dáta ukážkovými splátkami? (Hypotéka, Nájomné Barber, Auto)")){bills=seed();resetForm();save();render()}});
+load();
+render();
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+})();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
